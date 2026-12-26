@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odds SMP</title>
+<style>body{margin:0;background:#42207a;color:#fbf8ff;font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}</style>
+</head>
+<body>
+<p id="msg">Loading Odds SMP.</p>
+<script>
+// Loads the newest page from GitHub. This file never needs to change: edit site.html in the repository instead.
+(async () => {
+  const from = "https://raw.githubusercontent.com/WeaselPog/oddssmp-website/main/site.html";
+  const good = t => t && t.includes('id="teams"') && t.includes("</html>");
+  let saved = null, page = null;
+  try { saved = localStorage.getItem("odds-page"); } catch (e) {}
+  try {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+    const r = await fetch(from + "?m=" + Math.floor(Date.now() / 60000), { signal: stop.signal });
+    if (r.ok) page = await r.text();
+    clearTimeout(timer);
+  } catch (e) {}
+  if (good(page)) { try { localStorage.setItem("odds-page", page); } catch (e) {} } else page = saved;
+  if (good(page)) { document.open(); document.write(page); document.close(); }
+  else document.getElementById("msg").textContent = "The website can't load right now. Refresh in a minute.";
+})();
+</script>
+</body>
+</html>
