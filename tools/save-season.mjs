@@ -42,6 +42,8 @@ if (!d) {
 const s = d.season, all = JSON.parse(readFileSync(FILE, "utf8"));
 if (!s.over) {
   console.log("The season isn't over yet.");
+} else if (s.hidden) {
+  console.log("The final standings are still a secret. Waiting for the podium.");
 } else if (now < s.start + 3 * 86400 || now < (s.end || 0) - 6 * 3600) {
   console.log("It says it's over, but it's too early for that: a test.");
 } else if (all.some(x => x.season && Math.abs(x.season.start - s.start) < 86400)) {
