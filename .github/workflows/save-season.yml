@@ -1,0 +1,25 @@
+# When a season is over, saves its final results to seasons.json, for the Past seasons page.
+name: Save the season
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [tools/save-season.mjs, .github/workflows/save-season.yml]
+permissions:
+  contents: write
+concurrency: save-season
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/save-season.mjs
+      - run: |
+          git diff --quiet seasons.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Save the season's final results" seasons.json
+          git pull --rebase
+          git push
